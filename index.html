@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Sovereign — Elite Human Engineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --neon: #00FF41;
+  --neon-dim: #00cc33;
+  --neon-glow: rgba(0,255,65,0.15);
+  --neon-glow-strong: rgba(0,255,65,0.4);
+  --bg: #050a05;
+  --bg2: #080e08;
+  --bg3: #0d150d;
+  --bg4: #111c11;
+  --surface: rgba(0,255,65,0.04);
+  --surface2: rgba(0,255,65,0.07);
+  --border: rgba(0,255,65,0.15);
+  --border-strong: rgba(0,255,65,0.35);
+  --text: #c8f0c8;
+  --text-dim: #5a8a5a;
+  --text-muted: #2d5a2d;
+  --red: #ff3333;
+  --yellow: #ffcc00;
+  --mono: 'IBM Plex Mono', monospace;
+  --display: 'Bebas Neue', sans-serif;
+  --ui: 'Rajdhani', sans-serif;
+  --code: 'Share Tech Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* Scanline overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Grid background */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--neon-dim); }
+
+/* ─── SELECTION ─── */
+::selection { background: var(--neon); color: var(--bg); }
+
+/* ─── TYPOGRAPHY ─── */
+.display { font-family: var(--display); letter-spacing: 0.05em; }
+.ui-font { font-family: var(--ui); }
+.code-font { font-family: var(--code); }
+
+/* ─── HEADER ─── */
+header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(5,10,5,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-text {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  color: var(--neon);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 20px var(--neon-glow-strong);
+}
+
+.verified-badge {
+  background: var(--surface2);
+  border: 1px solid var(--border-strong);
+  color: var(--neon);
+  font-size: 0.65rem;
+  padding: 3px 8px;
+  font-family: var(--code);
+  letter-spacing: 0.05em;
+  animation: blink-badge 4s infinite;
+}
+
+@keyframes blink-badge {
+  0%,95%,100% { opacity: 1; }
+  97% { opacity: 0.3; }
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+  font-family: var(--ui);
+  font-weight: 600;
+}
+.nav-links a:hover { color: var(--neon); }
+
+.nav-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+#userNav { display: none; align-items: center; gap: 10px; }
+#userNav.visible { display: flex; }
+#loginNav { display: flex; gap: 10px; }
+#loginNav.hidden { display: none; }
+
+/* ─── BUTTONS ─── */
+.btn {
+  font-family: var(--ui);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  font-size: 0.8rem;
+  padding: 8px 18px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--neon);
+}
+.btn-ghost:hover {
+  background: var(--neon-glow);
+  box-shadow: 0 0 15px var(--neon-glow);
+}
+
+.btn-primary {
+  background: var(--neon);
+  color: var(--bg);
+}
+.btn-primary:hover {
+  background: #00ff41cc;
+  box-shadow: 0 0 25px var(--neon-glow-strong);
+  transform: translateY(-1px);
+}
+
+.btn-danger {
+  background: transparent;
+  border: 1px solid var(--red);
+  color: var(--red);
+}
+.btn-danger:hover {
+  background: rgba(255,51,51,0.1);
+}
+
+.btn-sm { padding: 5px 12px; font-size: 0.72rem; }
+.btn-lg { padding: 14px 32px; font-size: 0.95rem; }
+
+/* ─── HERO ─── */
+#hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 100px 4rem 4rem;
+  overflow: hidden;
+}
+
+.hero-bg-glow {
+  position: absolute;
+  top: 20%;
+  right: -10%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(0,255,65,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  animation: pulse-glow 6s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.7; }
+}
+
+.hero-eyebrow {
+  font-family: var(--code);
+  font-size: 0.75rem;
+  color: var(--neon);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  width: 40px;
+  height: 1px;
+  background: var(--neon);
+}
+
+.hero-headline {
+  font-family: var(--display);
+  font-size: clamp(4rem, 10vw, 10rem);
+  line-height: 0.9;
+  color: var(--neon);
+  text-shadow: 0 0 60px rgba(0,255,65,0.3);
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.02em;
+}
+
+.hero-sub {
+  font-family: var(--ui);
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--text-dim);
+  max-width: 500px;
+  margin-bottom: 2.5rem;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 3rem;
+  margin-top: 3rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-val {
+  font-family: var(--display);
+  font-size: 2.5rem;
+  color: var(--neon);
+  line-height: 1;
+}
+
+.stat-label {
+  font-family: var(--code);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ─── SECTION WRAPPER ─── */
+section {
+  position: relative;
+  z-index: 1;
+  padding: 5rem 4rem;
+}
+
+.section-label {
+  font-family: var(--code);
+  font-size: 0.65rem;
+  color: var(--neon);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-label::before {
+  content: '//';
+  opacity: 0.5;
+}
+
+.section-title {
+  font-family: var(--display);
+  font-size: clamp(2rem, 5vw, 4rem);
+  color: var(--text);
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+}
+
+/* ─── PRICING ─── */
+#pricing {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.plan-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 2rem;
+  position: relative;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.plan-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface2);
+  transform: translateY(-4px);
+  box-shadow: 0 0 30px var(--neon-glow);
+}
+
+.plan-card.featured {
+  border-color: var(--neon);
+  box-shadow: 0 0 20px var(--neon-glow);
+}
+
+.plan-card.featured::before {
+  content: 'POPULAR';
+  position: absolute;
+  top: -1px;
+  right: 20px;
+  background: var(--neon);
+  color: var(--bg);
+  font-family: var(--code);
+  font-size: 0.6rem;
+  padding: 3px 10px;
+  letter-spacing: 0.2em;
+}
+
+.plan-name {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  color: var(--neon);
+  letter-spacing: 0.1em;
+}
+
+.plan-price {
+  font-family: var(--display);
+  font-size: 3.5rem;
+  color: var(--text);
+  line-height: 1;
+  margin: 1rem 0 0.25rem;
+}
+
+.plan-price span {
+  font-family: var(--ui);
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.plan-desc {
+  font-family: var(--ui);
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.03em;
+}
+
+.plan-features {
+  list-style: none;
+  margin-bottom: 2rem;
+}
+
+.plan-features li {
+  font-family: var(--code);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.05em;
+}
+
+.plan-features li::before {
+  content: '▸';
+  color: var(--neon);
+  flex-shrink: 0;
+}
+
+/* ─── REQUEST SECTION ─── */
+#request-section {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.request-box {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 2.5rem;
+  margin-top: 2rem;
+}
+
+.request-box textarea {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  padding: 1rem;
+  resize: vertical;
+  min-height: 140px;
+  outline: none;
+  line-height: 1.7;
+  transition: border-color 0.2s;
+}
+
+.request-box textarea:focus {
+  border-color: var(--neon);
+  box-shadow: 0 0 10px var(--neon-glow);
+}
+
+.request-box textarea::placeholder { color: var(--text-muted); }
+
+.request-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.usage-bar {
+  width: 180px;
+  height: 4px;
+  background: var(--bg4);
+  border: 1px solid var(--border);
+}
+
+.usage-fill {
+  height: 100%;
+  background: var(--neon);
+  transition: width 0.5s;
+}
+
+.usage-label {
+  font-family: var(--code);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+  letter-spacing: 0.1em;
+}
+
+/* ─── DASHBOARD ─── */
+#dashboard {
+  display: none;
+}
+
+#dashboard.visible {
+  display: block;
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.dash-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 1.5rem;
+}
+
+.dash-card-label {
+  font-family: var(--code);
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.dash-card-val {
+  font-family: var(--display);
+  font-size: 2.5rem;
+  color: var(--neon);
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.5rem;
+  font-size: 0.75rem;
+  font-family: var(--code);
+}
+
+.orders-table th {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--neon);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.orders-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-dim);
+  vertical-align: top;
+}
+
+.orders-table tr:hover td {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* ─── CHATBOT ─── */
+#chat-widget {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 900;
+}
+
+.chat-toggle {
+  width: 54px;
+  height: 54px;
+  background: var(--neon);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  box-shadow: 0 0 25px var(--neon-glow-strong);
+  transition: all 0.2s;
+  clip-path: polygon(10% 0%, 90% 0%, 100% 10%, 100% 90%, 90% 100%, 10% 100%, 0% 90%, 0% 10%);
+}
+
+.chat-toggle:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 35px var(--neon-glow-strong);
+}
+
+.chat-panel {
+  display: none;
+  position: absolute;
+  bottom: 64px;
+  right: 0;
+  width: 340px;
+  background: var(--bg2);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 0 40px rgba(0,0,0,0.8);
+  flex-direction: column;
+}
+
+.chat-panel.open { display: flex; }
+
+.chat-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg3);
+}
+
+.chat-status-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--neon);
+  border-radius: 50%;
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%,100% { box-shadow: 0 0 0 0 rgba(0,255,65,0.4); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+
+.chat-title {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--neon);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  min-height: 300px;
+  max-height: 350px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-msg {
+  padding: 8px 12px;
+  font-family: var(--code);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  max-width: 85%;
+}
+
+.chat-msg.bot {
+  background: var(--surface2);
+  border-left: 2px solid var(--neon);
+  color: var(--text);
+  align-self: flex-start;
+}
+
+.chat-msg.user {
+  background: rgba(0,255,65,0.08);
+  border-right: 2px solid var(--neon-dim);
+  color: var(--text-dim);
+  align-self: flex-end;
+  text-align: right;
+}
+
+.chat-input-row {
+  display: flex;
+  border-top: 1px solid var(--border);
+}
+
+.chat-input-row input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  padding: 12px 14px;
+  outline: none;
+}
+
+.chat-input-row input::placeholder { color: var(--text-muted); }
+
+.chat-send {
+  background: var(--neon);
+  border: none;
+  color: var(--bg);
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 0 16px;
+  cursor: pointer;
+  letter-spacing: 0.08em;
+  transition: background 0.2s;
+}
+
+.chat-send:hover { background: var(--neon-dim); }
+
+/* ─── MODALS ─── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border-strong);
+  padding: 2.5rem;
+  width: 90%;
+  max-width: 480px;
+  position: relative;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 0 60px rgba(0,0,0,0.8), 0 0 30px var(--neon-glow);
+  animation: modal-in 0.2s ease;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.modal-large {
+  max-width: 780px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.modal-close:hover { border-color: var(--red); color: var(--red); }
+
+.modal-title {
+  font-family: var(--display);
+  font-size: 2rem;
+  color: var(--neon);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+
+.modal-sub {
+  font-family: var(--code);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+}
+
+/* Form styles */
+.form-group {
+  margin-bottom: 1.2rem;
+}
+
+.form-label {
+  display: block;
+  font-family: var(--code);
+  font-size: 0.65rem;
+  color: var(--neon);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-input:focus {
+  border-color: var(--neon);
+  box-shadow: 0 0 8px var(--neon-glow);
+}
+
+.form-input::placeholder { color: var(--text-muted); }
+
+.form-switch {
+  margin-top: 1.5rem;
+  font-family: var(--code);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.form-switch a {
+  color: var(--neon);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ─── ADMIN ─── */
+#admin-panel {
+  display: none;
+  padding: 80px 2rem 2rem;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+#admin-panel.visible { display: block; }
+
+.admin-header {
+  border: 1px solid var(--neon);
+  background: rgba(0,255,65,0.03);
+  padding: 1.5rem 2rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: gap;
+  box-shadow: 0 0 20px var(--neon-glow);
+}
+
+.admin-title {
+  font-family: var(--display);
+  font-size: 2rem;
+  color: var(--neon);
+  letter-spacing: 0.15em;
+}
+
+.admin-subtitle {
+  font-family: var(--code);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.2em;
+  margin-top: 4px;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-tab {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 10px 20px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.admin-tab.active {
+  color: var(--neon);
+  border-bottom-color: var(--neon);
+}
+
+.admin-tab:hover { color: var(--neon); }
+
+.admin-tab-content {
+  display: none;
+}
+.admin-tab-content.active { display: block; }
+
+/* AI Assistant */
+.ai-assistant {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 2rem;
+  margin-top: 2rem;
+}
+
+.ai-msg {
+  font-family: var(--code);
+  font-size: 0.78rem;
+  line-height: 1.8;
+  color: var(--text);
+  padding: 1rem;
+  background: var(--bg3);
+  border-left: 3px solid var(--neon);
+  margin-bottom: 1rem;
+  white-space: pre-wrap;
+}
+
+/* ─── NOTIFICATIONS ─── */
+#notif-container {
+  position: fixed;
+  top: 70px;
+  right: 1.5rem;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.notif {
+  background: var(--bg2);
+  border-left: 3px solid var(--neon);
+  padding: 12px 16px;
+  font-family: var(--code);
+  font-size: 0.72rem;
+  color: var(--text);
+  max-width: 320px;
+  animation: notif-in 0.3s ease, notif-out 0.3s ease 3.5s forwards;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  letter-spacing: 0.05em;
+}
+
+.notif.error { border-left-color: var(--red); }
+.notif.warn { border-left-color: var(--yellow); }
+
+@keyframes notif-in {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes notif-out {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translateX(30px); }
+}
+
+/* ─── COOKIE BANNER ─── */
+#cookie-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 800;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 12px 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.cookie-text {
+  font-family: var(--code);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+  flex: 1;
+}
+
+.cookie-text a {
+  color: var(--neon);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ─── FOOTER ─── */
+footer {
+  position: relative;
+  z-index: 1;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 3rem 4rem 2rem;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+
+.footer-brand .logo-text { font-size: 1.3rem; }
+
+.footer-brand p {
+  font-family: var(--code);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+  margin-top: 1rem;
+  letter-spacing: 0.05em;
+}
+
+.footer-col h4 {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: var(--neon);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.footer-col ul { list-style: none; }
+.footer-col ul li {
+  margin-bottom: 8px;
+}
+
+.footer-col ul li a {
+  font-family: var(--code);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.footer-col ul li a:hover { color: var(--neon); }
+
+.footer-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-bottom p {
+  font-family: var(--code);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+/* Legal modal styles */
+.legal-content {
+  font-family: var(--code);
+  font-size: 0.72rem;
+  line-height: 1.9;
+  color: var(--text-dim);
+  letter-spacing: 0.03em;
+}
+
+.legal-content h3 {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--neon);
+  margin: 1.5rem 0 0.5rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.legal-content h3:first-child { margin-top: 0; }
+
+/* ─── PLAN BADGE ─── */
+.plan-badge {
+  font-family: var(--code);
+  font-size: 0.65rem;
+  padding: 3px 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+
+.plan-badge.free { color: var(--text-dim); border-color: var(--border); }
+.plan-badge.starter { color: #88ccff; border-color: #88ccff44; }
+.plan-badge.pro { color: #ffaa44; border-color: #ffaa4444; }
+.plan-badge.elite { color: var(--neon); border-color: var(--border-strong); }
+
+/* ─── PAYMENT MODAL ─── */
+.payment-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 1.5rem 0;
+}
+
+.payment-plan-row {
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.payment-plan-row:hover, .payment-plan-row.selected {
+  border-color: var(--neon);
+  background: var(--surface);
+}
+
+.payment-plan-row .plan-info { display: flex; flex-direction: column; }
+.payment-plan-row .p-name {
+  font-family: var(--ui);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+  letter-spacing: 0.05em;
+}
+.payment-plan-row .p-desc {
+  font-family: var(--code);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+.payment-plan-row .p-price {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  color: var(--neon);
+}
+
+/* ─── MOBILE ─── */
+.hamburger {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--neon);
+  font-size: 1.1rem;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.mobile-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  header { padding: 0 1rem; }
+  .nav-links { display: none; }
+  .hamburger { display: block; }
+
+  #hero { padding: 80px 1.5rem 3rem; }
+  .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+
+  section { padding: 3rem 1.5rem; }
+
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .footer-brand { grid-column: 1/-1; }
+
+  .chat-panel { width: 300px; }
+
+  #admin-panel { padding: 80px 1rem 1rem; }
+
+  .admin-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── NOTIFICATION CONTAINER ─── -->
+<div id="notif-container"></div>
+
+<!-- ─── HEADER ─── -->
+<header>
+  <div class="logo">
+    <span class="logo-text display">Service Sovereign</span>
+    <span class="verified-badge">✔ Human Verified</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#pricing" onclick="scrollTo('pricing')">Pricing</a></li>
+    <li><a href="#request" onclick="scrollTo('request')">Submit Request</a></li>
+    <li><a href="#" onclick="openModal('legalModal')">Legal</a></li>
+  </ul>
+  <div class="nav-actions">
+    <div id="loginNav">
+      <button class="btn btn-ghost btn-sm" onclick="openModal('loginModal')">LOG IN</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('signupModal')">SIGN UP</button>
+    </div>
+    <div id="userNav">
+      <span id="userPlanBadge" class="plan-badge free">FREE</span>
+      <span id="userNameDisplay" style="font-family:var(--code);font-size:0.72rem;color:var(--text-dim);"></span>
+      <button class="btn btn-ghost btn-sm" onclick="showDashboard()">DASHBOARD</button>
+      <button class="btn btn-danger btn-sm" onclick="logout()">EXIT</button>
+    </div>
+    <button class="hamburger" onclick="toggleMobileMenu()">☰</button>
+  </div>
+</header>
+
+<!-- ─── MAIN SITE (hide in admin view) ─── -->
+<div id="mainSite">
+
+<!-- ─── HERO ─── -->
+<section id="hero">
+  <div class="hero-bg-glow"></div>
+  <p class="hero-eyebrow">Premium Engineering Services</p>
+  <h1 class="hero-headline display">ELITE<br>HUMAN<br>ENGINEERING</h1>
+  <p class="hero-sub ui-font">AI-Proof Logic. High-Complexity Systems. Zero Automation.</p>
+  <div class="hero-cta">
+    <button class="btn btn-primary btn-lg" onclick="openModal('signupModal')">DEPLOY A REQUEST</button>
+    <button class="btn btn-ghost btn-lg" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">VIEW PLANS</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-val display" id="heroUsers">—</span><span class="stat-label">Engineers Active</span></div>
+    <div class="stat"><span class="stat-val display" id="heroOrders">—</span><span class="stat-label">Requests Completed</span></div>
+    <div class="stat"><span class="stat-val display">100%</span><span class="stat-label">Human-Coded</span></div>
+  </div>
+</section>
+
+<!-- ─── PRICING ─── -->
+<section id="pricing">
+  <p class="section-label">Pricing Matrix</p>
+  <h2 class="section-title display">CHOOSE YOUR TIER</h2>
+  <div class="pricing-grid">
+    <!-- FREE -->
+    <div class="plan-card">
+      <div class="plan-name display">FREE</div>
+      <div class="plan-price display">$0<span>/mo</span></div>
+      <div class="plan-desc ui-font">Test the waters. No commitment.</div>
+      <ul class="plan-features">
+        <li>5 requests / month</li>
+        <li>Standard priority</li>
+        <li>Basic task complexity</li>
+        <li>Community support</li>
+      </ul>
+      <button class="btn btn-ghost" style="width:100%;" onclick="openModal('signupModal')">START FREE</button>
+    </div>
+    <!-- STARTER -->
+    <div class="plan-card">
+      <div class="plan-name display">STARTER</div>
+      <div class="plan-price display">$49<span>/mo</span></div>
+      <div class="plan-desc ui-font">Production-grade capacity.</div>
+      <ul class="plan-features">
+        <li>50 requests / month</li>
+        <li>High priority queue</li>
+        <li>Mid-complexity systems</li>
+        <li>Email support</li>
+        <li>48h turnaround</li>
+      </ul>
+      <button class="btn btn-ghost" style="width:100%;" onclick="triggerUpgrade('starter')">ACTIVATE — $49</button>
+    </div>
+    <!-- PRO -->
+    <div class="plan-card featured">
+      <div class="plan-name display">PRO</div>
+      <div class="plan-price display">$149<span>/mo</span></div>
+      <div class="plan-desc ui-font">For serious operators.</div>
+      <ul class="plan-features">
+        <li>200 requests / month</li>
+        <li>Priority + fast-track</li>
+        <li>High-complexity systems</li>
+        <li>Direct engineer access</li>
+        <li>24h turnaround</li>
+        <li>Code review included</li>
+      </ul>
+      <button class="btn btn-primary" style="width:100%;" onclick="triggerUpgrade('pro')">ACTIVATE — $149</button>
+    </div>
+    <!-- ELITE -->
+    <div class="plan-card">
+      <div class="plan-name display">ELITE</div>
+      <div class="plan-price display">$499<span>/mo</span></div>
+      <div class="plan-desc ui-font">Unlimited. Dedicated. Sovereign.</div>
+      <ul class="plan-features">
+        <li>Unlimited requests</li>
+        <li>Dedicated engineer</li>
+        <li>Enterprise-grade complexity</li>
+        <li>SLA guarantee</li>
+        <li>Same-day turnaround</li>
+        <li>Architecture consulting</li>
+        <li>White-label output</li>
+      </ul>
+      <button class="btn btn-ghost" style="width:100%;" onclick="triggerUpgrade('elite')">ACTIVATE — $499</button>
+    </div>
+  </div>
+</section>
+
+<!-- ─── REQUEST SECTION ─── -->
+<section id="request">
+  <div id="request-section">
+    <p class="section-label">Submit Work</p>
+    <h2 class="section-title display">DEPLOY A REQUEST</h2>
+    <p class="ui-font" style="color:var(--text-dim);font-size:0.9rem;letter-spacing:0.05em;margin-top:0.5rem;">Describe your engineering need. A verified human will handle it.</p>
+
+    <div class="request-box">
+      <div class="form-group">
+        <label class="form-label">Request Details</label>
+        <textarea class="form-input" id="requestInput" placeholder="Describe your project, system, or code requirement in detail..." style="min-height:160px;font-family:var(--mono);font-size:0.82rem;"></textarea>
+      </div>
+      <div class="request-meta">
+        <div>
+          <div class="usage-label" id="usageLabel">Usage: 0 / 5 requests</div>
+          <div class="usage-bar"><div class="usage-fill" id="usageFill" style="width:0%"></div></div>
+        </div>
+        <button class="btn btn-primary" id="submitRequestBtn" onclick="submitRequest()">SUBMIT REQUEST →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── USER DASHBOARD ─── -->
+<section id="dashboard">
+  <p class="section-label">Control Room</p>
+  <h2 class="section-title display">YOUR DASHBOARD</h2>
+
+  <div class="dash-grid" id="dashStats"></div>
+
+  <div style="margin-top:2rem;">
+    <p class="section-label" style="font-size:0.6rem;">Request History</p>
+    <div style="overflow-x:auto;">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Request</th>
+            <th>Status</th>
+            <th>Plan</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="userOrdersTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:2rem;">
+    <button class="btn btn-ghost" onclick="triggerUpgrade(null)">↑ UPGRADE PLAN</button>
+  </div>
+</section>
+
+</div><!-- end mainSite -->
+
+<!-- ─── ADMIN PANEL ─── -->
+<div id="admin-panel">
+  <div class="admin-header">
+    <div>
+      <div class="admin-title display">⬛ ADMIN VAULT</div>
+      <div class="admin-subtitle">// RESTRICTED — COMMAND CENTER ACCESS</div>
+    </div>
+    <div class="admin-actions">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">EXPORT CSV</button>
+      <button class="btn btn-danger btn-sm" onclick="clearDatabase()">CLEAR DB</button>
+      <button class="btn btn-ghost btn-sm" onclick="runAIAnalysis()">RUN AI ANALYSIS</button>
+    </div>
+  </div>
+
+  <div class="admin-tabs">
+    <button class="admin-tab active" onclick="switchAdminTab('users',this)">USERS</button>
+    <button class="admin-tab" onclick="switchAdminTab('orders',this)">ORDERS</button>
+    <button class="admin-tab" onclick="switchAdminTab('analytics',this)">ANALYTICS</button>
+    <button class="admin-tab" onclick="switchAdminTab('ai',this)">AI ASSISTANT</button>
+  </div>
+
+  <!-- USERS TAB -->
+  <div id="adminTab-users" class="admin-tab-content active">
+    <div style="overflow-x:auto;">
+      <table class="orders-table" id="adminUsersTable">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Plan</th>
+            <th>Requests Used</th>
+            <th>Signup Date</th>
+            <th>Revenue</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ORDERS TAB -->
+  <div id="adminTab-orders" class="admin-tab-content">
+    <div style="overflow-x:auto;">
+      <table class="orders-table" id="adminOrdersTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Request</th>
+            <th>Plan</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ANALYTICS TAB -->
+  <div id="adminTab-analytics" class="admin-tab-content">
+    <div class="dash-grid" id="adminAnalyticsCards"></div>
+    <div style="margin-top:2rem;">
+      <p class="section-label" style="font-size:0.6rem;">Plan Distribution</p>
+      <div id="planDistribution" style="margin-top:1rem;"></div>
+    </div>
+  </div>
+
+  <!-- AI ASSISTANT TAB -->
+  <div id="adminTab-ai" class="admin-tab-content">
+    <div class="ai-assistant">
+      <p class="section-label" style="font-size:0.6rem;">AI Business Intelligence</p>
+      <div id="aiOutput">
+        <div class="ai-msg">// Awaiting analysis... Click "RUN AI ANALYSIS" to generate strategic report.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer id="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo-text display">Service Sovereign</span>
+      <p>Elite human engineering services. No automation. No AI-generated code. Pure expert execution for complex systems.</p>
+      <p style="margin-top:8px;">All work performed by verified human engineers.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a>Full-Stack Development</a></li>
+        <li><a>System Architecture</a></li>
+        <li><a>Security Audits</a></li>
+        <li><a>Code Review</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <ul>
+        <li><a onclick="openModal('loginModal')">Login</a></li>
+        <li><a onclick="openModal('signupModal')">Sign Up</a></li>
+        <li><a onclick="triggerUpgrade(null)">Upgrade Plan</a></li>
+        <li><a onclick="showDashboard()">Dashboard</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a onclick="openModal('privacyModal')">Privacy Policy</a></li>
+        <li><a onclick="openModal('tosModal')">Terms of Service</a></li>
+        <li><a onclick="openModal('cookieModal')">Cookie Policy</a></li>
+        <li><a onclick="openModal('disclaimerModal')">Disclaimer</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Service Sovereign. All rights reserved. AI-Proof. Human-Only.</p>
+    <p>contact@servicesovereign.io</p>
+  </div>
+</footer>
+
+<!-- ─── COOKIE BANNER ─── -->
+<div id="cookie-banner">
+  <p class="cookie-text">
+    We use localStorage to store your session data, preferences, and usage analytics.
+    By using this service, you consent to our <a onclick="openModal('cookieModal')">Cookie & Storage Policy</a>.
+    No third-party cookies are used.
+  </p>
+  <button class="btn btn-primary btn-sm" onclick="acceptCookies()">ACCEPT</button>
+  <button class="btn btn-ghost btn-sm" onclick="document.getElementById('cookie-banner').style.display='none'">DECLINE</button>
+</div>
+
+<!-- ─── CHAT WIDGET ─── -->
+<div id="chat-widget">
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-header">
+      <div class="chat-status-dot"></div>
+      <span class="chat-title">Support Agent</span>
+      <button onclick="toggleChat()" style="margin-left:auto;background:transparent;border:none;color:var(--text-dim);cursor:pointer;font-size:0.9rem;">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Ask about plans or services..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">SEND</button>
+    </div>
+  </div>
+  <button class="chat-toggle" onclick="toggleChat()">◈</button>
+</div>
+
+<!-- ─── MODALS ─── -->
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    <div class="modal-title display">LOG IN</div>
+    <div class="modal-sub">// AUTHENTICATED ACCESS</div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" id="loginUser" type="text" placeholder="your_username" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:0.5rem;" onclick="login()">AUTHENTICATE</button>
+    <div class="form-switch">No account? <a onclick="switchModal('loginModal','signupModal')">Register here</a></div>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-overlay" id="signupModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signupModal')">✕</button>
+    <div class="modal-title display">SIGN UP</div>
+    <div class="modal-sub">// CREATE ACCOUNT</div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" id="signupUser" type="text" placeholder="choose_username" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" id="signupEmail" type="email" placeholder="engineer@domain.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="signupPass" type="password" placeholder="••••••••" autocomplete="new-password">
+    </div>
+    <div style="font-family:var(--code);font-size:0.65rem;color:var(--text-muted);margin-bottom:1rem;letter-spacing:0.05em;line-height:1.7;">
+      By registering you agree to our <a onclick="openModal('tosModal')" style="color:var(--neon);cursor:pointer;">Terms of Service</a> and <a onclick="openModal('privacyModal')" style="color:var(--neon);cursor:pointer;">Privacy Policy</a>.
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="signup()">CREATE ACCOUNT</button>
+    <div class="form-switch">Already registered? <a onclick="switchModal('signupModal','loginModal')">Log in</a></div>
+  </div>
+</div>
+
+<!-- PAYMENT / UPGRADE MODAL -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('paymentModal')">✕</button>
+    <div class="modal-title display">UPGRADE PLAN</div>
+    <div class="modal-sub">// SIMULATED PAYMENT GATEWAY</div>
+    <div class="payment-plans" id="paymentPlanList"></div>
+    <div class="form-group">
+      <label class="form-label">Card Number (Simulated)</label>
+      <input class="form-input" id="cardNum" type="text" placeholder="4242 4242 4242 4242" maxlength="19" oninput="formatCard(this)">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group">
+        <label class="form-label">Expiry</label>
+        <input class="form-input" id="cardExp" type="text" placeholder="MM/YY" maxlength="5">
+      </div>
+      <div class="form-group">
+        <label class="form-label">CVV</label>
+        <input class="form-input" id="cardCvv" type="text" placeholder="123" maxlength="3">
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:0.5rem;" onclick="processPayment()">PROCESS PAYMENT →</button>
+    <p style="font-family:var(--code);font-size:0.62rem;color:var(--text-muted);text-align:center;margin-top:1rem;letter-spacing:0.05em;">This is a simulation. No real payment is processed.</p>
+  </div>
+</div>
+
+<!-- PRIVACY MODAL -->
+<div class="modal-overlay" id="privacyModal">
+  <div class="modal modal-large">
+    <button class="modal-close" onclick="closeModal('privacyModal')">✕</button>
+    <div class="modal-title display">PRIVACY POLICY</div>
+    <div class="modal-sub">// Last Updated: January 2025</div>
+    <div class="legal-content">
+      <h3>1. Data We Collect</h3>
+      We collect the following information when you register or use our service: username, email address, password (hashed), plan type, request history, usage counts, timestamps, and simulated analytics data. We may also log general behavioral data such as feature usage patterns.
+
+      <h3>2. How We Use Your Data</h3>
+      Your data is used solely to: provide and improve our service, enforce plan limits, display your usage statistics, generate anonymized analytics to improve the platform, and contact you about your account or plan.
+
+      <h3>3. Storage Method</h3>
+      This platform stores all data locally in your browser via <strong>localStorage</strong> (client-side storage). No data is transmitted to external servers in this demonstration environment. In production, data would be stored in encrypted, SOC 2-compliant servers.
+
+      <h3>4. Your Rights</h3>
+      You have the right to: access all data we hold about you, request correction of inaccurate data, request deletion of your account and data (use the "Delete My Data" option in your dashboard), and withdraw consent at any time. To exercise your rights, contact: privacy@servicesovereign.io.
+
+      <h3>5. Data Retention</h3>
+      We retain your data for as long as your account is active. Upon account deletion, all personal data is purged within 30 days.
+
+      <h3>6. Third Parties</h3>
+      We do not sell, rent, or trade your personal information to third parties. We do not use third-party advertising networks.
+
+      <h3>7. Contact</h3>
+      For privacy inquiries: privacy@servicesovereign.io
+    </div>
+  </div>
+</div>
+
+<!-- TOS MODAL -->
+<div class="modal-overlay" id="tosModal">
+  <div class="modal modal-large">
+    <button class="modal-close" onclick="closeModal('tosModal')">✕</button>
+    <div class="modal-title display">TERMS OF SERVICE</div>
+    <div class="modal-sub">// Effective: January 2025</div>
+    <div class="legal-content">
+      <h3>1. Acceptance of Terms</h3>
+      By accessing or using Service Sovereign, you agree to be bound by these Terms of Service. If you do not agree, do not use this service.
+
+      <h3>2. Service Description</h3>
+      Service Sovereign provides human engineering services on a subscription basis. All work is performed by verified human engineers. We do not use AI-generated code in client deliverables.
+
+      <h3>3. Service Agreement</h3>
+      All work performed under Service Sovereign is executed by verified human engineers. We warrant that no automated AI system is used to produce client deliverables. Deliverables remain subject to quality review.
+
+      <h3>4. Prohibited Uses</h3>
+      You agree not to: use the service to develop malware, exploits, or harmful software; attempt to reverse-engineer or hack the platform; submit requests that violate applicable laws; share your account with others; or engage in fraudulent activity.
+
+      <h3>5. Intellectual Property</h3>
+      Upon full payment, all code and deliverables produced for you become your intellectual property. Service Sovereign retains the right to use anonymized work samples for portfolio purposes unless explicitly restricted.
+
+      <h3>6. Limitation of Liability</h3>
+      Service Sovereign shall not be liable for any indirect, incidental, or consequential damages arising from use of our service. Our total liability shall not exceed the amount paid in the last 30 days.
+
+      <h3>7. Service Guarantee</h3>
+      Service is provided "as-is." While we strive for excellence, we do not guarantee uninterrupted availability. SLA guarantees apply only to Elite plan subscribers.
+
+      <h3>8. Termination</h3>
+      We reserve the right to suspend or terminate accounts that violate these terms, without refund.
+
+      <h3>9. Governing Law</h3>
+      These terms are governed by applicable law. Disputes shall be resolved through binding arbitration.
+    </div>
+  </div>
+</div>
+
+<!-- COOKIE MODAL -->
+<div class="modal-overlay" id="cookieModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('cookieModal')">✕</button>
+    <div class="modal-title display">COOKIE POLICY</div>
+    <div class="modal-sub">// Storage & Tracking Notice</div>
+    <div class="legal-content">
+      <h3>What We Store</h3>
+      This platform uses browser <strong>localStorage</strong> (not traditional cookies) to store: your session token, account preferences, usage statistics, and consent records. No tracking pixels or third-party advertising cookies are used.
+
+      <h3>Purpose</h3>
+      Storage is used exclusively to: maintain your login session, enforce plan usage limits, display your dashboard data, and improve platform performance.
+
+      <h3>Your Control</h3>
+      You may clear all stored data at any time by: using your browser's "Clear Site Data" option, or using the "Delete My Data" function in your account dashboard. Clearing data will log you out and reset your usage counts.
+
+      <h3>GDPR / Privacy Laws</h3>
+      We comply with applicable data protection regulations. Our storage practices are functional and essential to the service, not for tracking or advertising. By using this service, you consent to this storage.
+
+      <h3>Contact</h3>
+      privacy@servicesovereign.io
+    </div>
+  </div>
+</div>
+
+<!-- DISCLAIMER MODAL -->
+<div class="modal-overlay" id="disclaimerModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('disclaimerModal')">✕</button>
+    <div class="modal-title display">DISCLAIMER</div>
+    <div class="modal-sub">// As-Is Service Notice</div>
+    <div class="legal-content">
+      <h3>Service Provided "As-Is"</h3>
+      Service Sovereign is provided on an "as-is" and "as-available" basis. We make no warranties, express or implied, regarding the completeness, accuracy, reliability, or fitness for a particular purpose of this service.
+
+      <h3>No Guarantees</h3>
+      We do not guarantee that: the service will be uninterrupted or error-free; deliverables will meet all your requirements without revision; estimated timelines will always be met.
+
+      <h3>Human Engineering Notice</h3>
+      All work is performed by human engineers. As with all professional services, outputs are subject to human error and may require revisions. We commit to addressing material defects within the scope of your plan.
+
+      <h3>Limitation of Liability</h3>
+      In no event shall Service Sovereign be liable for any loss of profit, data, business interruption, or indirect damages arising from use or inability to use this service.
+    </div>
+  </div>
+</div>
+
+<!-- ─── SCRIPTS ─── -->
+<script>
+// ─── UTILS ─────────────────────────────────────────────────────────────────
+
+function sanitize(str) {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+    .replace(/\//g, '&#x2F;');
+}
+
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2,5);
+}
+
+function hashPass(str) {
+  // Simple deterministic hash for demo (not cryptographic)
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+  }
+  return 'h' + Math.abs(h).toString(16);
+}
+
+function notify(msg, type='success') {
+  const c = document.getElementById('notif-container');
+  const el = document.createElement('div');
+  el.className = `notif ${type}`;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ─── DB ─────────────────────────────────────────────────────────────────────
+
+const DB = {
+  get(key) {
+    try { return JSON.parse(localStorage.getItem('ss_' + key) || 'null'); }
+    catch { return null; }
+  },
+  set(key, val) {
+    try { localStorage.setItem('ss_' + key, JSON.stringify(val)); }
+    catch { console.warn('Storage fail'); }
+  },
+  getAll(key) {
+    return this.get(key) || [];
+  }
+};
+
+// ─── PLAN CONFIG ─────────────────────────────────────────────────────────────
+
+const PLANS = {
+  free:    { name: 'FREE',    limit: 5,    price: 0,   priority: 'standard', revenue: 0 },
+  starter: { name: 'STARTER', limit: 50,   price: 49,  priority: 'high',     revenue: 49 },
+  pro:     { name: 'PRO',     limit: 200,  price: 149, priority: 'fast-track', revenue: 149 },
+  elite:   { name: 'ELITE',   limit: 99999, price: 499, priority: 'dedicated', revenue: 499 }
+};
+
+// ─── SESSION ─────────────────────────────────────────────────────────────────
+
+let currentUser = DB.get('session') || null;
+
+function getUser(username) {
+  const users = DB.getAll('users');
+  return users.find(u => u.username === username) || null;
+}
+
+function saveUser(user) {
+  const users = DB.getAll('users');
+  const idx = users.findIndex(u => u.username === user.username);
+  if (idx >= 0) users[idx] = user;
+  else users.push(user);
+  DB.set('users', users);
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+
+function signup() {
+  const username = sanitize(document.getElementById('signupUser').value.trim());
+  const email    = sanitize(document.getElementById('signupEmail').value.trim());
+  const pass     = document.getElementById('signupPass').value;
+
+  if (!username || username.length < 3) return notify('Username must be at least 3 characters.', 'error');
+  if (!email || !email.includes('@')) return notify('Valid email required.', 'error');
+  if (!pass || pass.length < 6) return notify('Password must be at least 6 characters.', 'error');
+  if (/[<>"'/\\]/.test(username)) return notify('Invalid characters in username.', 'error');
+
+  if (getUser(username)) return notify('Username already taken.', 'error');
+
+  const user = {
+    id: genId(),
+    username,
+    email,
+    passwordHash: hashPass(pass),
+    plan: 'free',
+    usage: 0,
+    signupDate: new Date().toISOString(),
+  };
+
+  saveUser(user);
+  currentUser = user;
+  DB.set('session', user);
+
+  closeModal('signupModal');
+  updateUI();
+  notify('Welcome to Service Sovereign, ' + username + '!');
+  trackAnalytics();
+}
+
+function login() {
+  const username = sanitize(document.getElementById('loginUser').value.trim());
+  const pass     = document.getElementById('loginPass').value;
+
+  if (!username || !pass) return notify('Fill in all fields.', 'error');
+
+  const user = getUser(username);
+  if (!user || user.passwordHash !== hashPass(pass)) {
+    return notify('Invalid credentials.', 'error');
+  }
+
+  currentUser = user;
+  DB.set('session', user);
+  closeModal('loginModal');
+  updateUI();
+  notify('Access granted. Welcome back, ' + username + '.');
+  trackAnalytics();
+}
+
+function logout() {
+  currentUser = null;
+  DB.set('session', null);
+  updateUI();
+  notify('Session terminated.');
+}
+
+// ─── UI STATE ─────────────────────────────────────────────────────────────────
+
+function updateUI() {
+  const loggedIn = !!currentUser;
+  document.getElementById('loginNav').classList.toggle('hidden', loggedIn);
+  document.getElementById('userNav').classList.toggle('visible', loggedIn);
+
+  if (loggedIn) {
+    document.getElementById('userNameDisplay').textContent = currentUser.username;
+    const badge = document.getElementById('userPlanBadge');
+    badge.textContent = PLANS[currentUser.plan]?.name || 'FREE';
+    badge.className = `plan-badge ${currentUser.plan}`;
+    updateUsageBar();
+    updateHeroStats();
+  }
+
+  // Dashboard
+  const dash = document.getElementById('dashboard');
+  if (loggedIn) {
+    dash.classList.add('visible');
+    refreshDashboard();
+  } else {
+    dash.classList.remove('visible');
+  }
+}
+
+function updateUsageBar() {
+  if (!currentUser) return;
+  const plan = PLANS[currentUser.plan];
+  const limit = plan.limit;
+  const used  = currentUser.usage || 0;
+  const pct   = Math.min(100, (used / limit) * 100);
+  document.getElementById('usageLabel').textContent = `Usage: ${used} / ${limit === 99999 ? '∞' : limit} requests`;
+  document.getElementById('usageFill').style.width = pct + '%';
+  document.getElementById('usageFill').style.background = pct >= 90 ? 'var(--red)' : 'var(--neon)';
+}
+
+function showDashboard() {
+  if (!currentUser) { openModal('loginModal'); return; }
+  document.getElementById('request').scrollIntoView({ behavior: 'smooth' });
+  setTimeout(() => document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' }), 200);
+}
+
+function refreshDashboard() {
+  if (!currentUser) return;
+  const plan = PLANS[currentUser.plan];
+  const orders = DB.getAll('orders').filter(o => o.user === currentUser.username);
+
+  // Stats
+  const statsEl = document.getElementById('dashStats');
+  statsEl.innerHTML = `
+    <div class="dash-card"><div class="dash-card-label">Current Plan</div><div class="dash-card-val display">${sanitize(plan.name)}</div></div>
+    <div class="dash-card"><div class="dash-card-label">Requests Used</div><div class="dash-card-val display">${currentUser.usage || 0}</div></div>
+    <div class="dash-card"><div class="dash-card-label">Remaining</div><div class="dash-card-val display">${plan.limit === 99999 ? '∞' : plan.limit - (currentUser.usage||0)}</div></div>
+    <div class="dash-card"><div class="dash-card-label">Total Orders</div><div class="dash-card-val display">${orders.length}</div></div>
+  `;
+
+  // Orders table
+  const tbody = document.getElementById('userOrdersTable');
+  if (orders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);text-align:center;font-family:var(--code);font-size:0.72rem;">No requests yet. Submit your first request above.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = orders.reverse().slice(0,20).map((o,i) => `
+    <tr>
+      <td>#${orders.length - i}</td>
+      <td style="max-width:280px;word-break:break-word;">${sanitize(o.request.substring(0,80))}${o.request.length>80?'…':''}</td>
+      <td><span style="color:var(--neon);font-family:var(--code);font-size:0.65rem;">● ${sanitize(o.status)}</span></td>
+      <td><span class="plan-badge ${sanitize(o.plan)}">${sanitize(PLANS[o.plan]?.name||o.plan)}</span></td>
+      <td>${new Date(o.timestamp).toLocaleDateString()}</td>
+    </tr>
+  `).join('');
+}
+
+// ─── REQUESTS ─────────────────────────────────────────────────────────────────
+
+function submitRequest() {
+  if (!currentUser) { openModal('loginModal'); return; }
+
+  const raw = document.getElementById('requestInput').value.trim();
+  if (!raw || raw.length < 10) return notify('Please describe your request in more detail (min 10 chars).', 'error');
+
+  const user = getUser(currentUser.username);
+  const plan = PLANS[user.plan];
+
+  if ((user.usage || 0) >= plan.limit) {
+    notify('Request limit reached for your plan. Upgrade to continue.', 'warn');
+    triggerUpgrade(null);
+    return;
+  }
+
+  user.usage = (user.usage || 0) + 1;
+  saveUser(user);
+  currentUser = user;
+  DB.set('session', user);
+
+  const order = {
+    id: genId(),
+    user: user.username,
+    request: raw,
+    plan: user.plan,
+    status: 'queued',
+    priority: plan.priority,
+    timestamp: new Date().toISOString()
+  };
+
+  const orders = DB.getAll('orders');
+  orders.push(order);
+  DB.set('orders', orders);
+
+  document.getElementById('requestInput').value = '';
+  updateUI();
+  refreshDashboard();
+  trackAnalytics();
+  notify('Request submitted! A human engineer has been assigned.');
+}
+
+// ─── PAYMENT ─────────────────────────────────────────────────────────────────
+
+let selectedUpgradePlan = null;
+
+function triggerUpgrade(planKey) {
+  if (!currentUser) { openModal('loginModal'); return; }
+
+  const options = ['starter','pro','elite'];
+  const list = document.getElementById('paymentPlanList');
+  list.innerHTML = options.map(key => {
+    const p = PLANS[key];
+    return `
+      <div class="payment-plan-row ${planKey===key?'selected':''}" onclick="selectPlan('${key}',this)">
+        <div class="plan-info">
+          <span class="p-name ui-font">${p.name}</span>
+          <span class="p-desc">${p.limit === 99999 ? 'Unlimited' : p.limit} requests/mo · ${p.priority} priority</span>
+        </div>
+        <span class="p-price display">$${p.price}</span>
+      </div>`;
+  }).join('');
+
+  selectedUpgradePlan = planKey || 'starter';
+  const first = list.querySelector('.payment-plan-row');
+  if (planKey) {
+    list.querySelectorAll('.payment-plan-row').forEach(el => {
+      if (el.querySelector('.p-name').textContent === PLANS[planKey].name) el.classList.add('selected');
+    });
+  } else {
+    first.classList.add('selected');
+    selectedUpgradePlan = 'starter';
+  }
+  openModal('paymentModal');
+}
+
+function selectPlan(key, el) {
+  selectedUpgradePlan = key;
+  document.querySelectorAll('.payment-plan-row').forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function formatCard(input) {
+  let val = input.value.replace(/\D/g,'').substring(0,16);
+  input.value = val.replace(/(.{4})/g,'$1 ').trim();
+}
+
+function processPayment() {
+  if (!selectedUpgradePlan) return notify('Select a plan.', 'error');
+  const card = document.getElementById('cardNum').value.replace(/\s/g,'');
+  const exp  = document.getElementById('cardExp').value;
+  const cvv  = document.getElementById('cardCvv').value;
+
+  if (card.length < 14) return notify('Enter a valid card number.', 'error');
+  if (!/^\d{2}\/\d{2}$/.test(exp)) return notify('Enter expiry as MM/YY.', 'error');
+  if (cvv.length < 3) return notify('Enter a valid CVV.', 'error');
+
+  // Simulate payment
+  const user = getUser(currentUser.username);
+  user.plan = selectedUpgradePlan;
+  saveUser(user);
+  currentUser = user;
+  DB.set('session', user);
+
+  // Log subscription
+  const subs = DB.getAll('subscriptions');
+  subs.push({
+    id: genId(),
+    user: user.username,
+    plan: selectedUpgradePlan,
+    amount: PLANS[selectedUpgradePlan].price,
+    timestamp: new Date().toISOString()
+  });
+  DB.set('subscriptions', subs);
+
+  closeModal('paymentModal');
+  updateUI();
+  trackAnalytics();
+  notify(`Plan upgraded to ${PLANS[selectedUpgradePlan].name}! Welcome to the tier.`);
+}
+
+// ─── ANALYTICS ───────────────────────────────────────────────────────────────
+
+function trackAnalytics() {
+  const users = DB.getAll('users');
+  const orders = DB.getAll('orders');
+  const subs = DB.getAll('subscriptions');
+
+  const revenue = subs.reduce((sum, s) => sum + (PLANS[s.plan]?.revenue || 0), 0);
+  const planDist = {};
+  users.forEach(u => { planDist[u.plan] = (planDist[u.plan]||0)+1; });
+
+  DB.set('analytics', {
+    totalUsers: users.length,
+    totalOrders: orders.length,
+    totalRevenue: revenue,
+    planDistribution: planDist,
+    lastUpdated: new Date().toISOString()
+  });
+
+  updateHeroStats();
+}
+
+function updateHeroStats() {
+  const a = DB.get('analytics') || {};
+  document.getElementById('heroUsers').textContent = (a.totalUsers || 0) + '+';
+  document.getElementById('heroOrders').textContent = (a.totalOrders || 0) + '+';
+}
+
+// ─── ADMIN ───────────────────────────────────────────────────────────────────
+
+function checkAdminAccess() {
+  if (window.location.hash === '#admin-access-vault') {
+    document.getElementById('mainSite').style.display = 'none';
+    document.getElementById('site-footer').style.display = 'none';
+    document.getElementById('admin-panel').classList.add('visible');
+    loadAdminData();
+  }
+}
+
+window.addEventListener('hashchange', checkAdminAccess);
+
+function loadAdminData() {
+  const users  = DB.getAll('users');
+  const orders = DB.getAll('orders');
+  const subs   = DB.getAll('subscriptions');
+  const analytics = DB.get('analytics') || {};
+
+  // Users table
+  const utbody = document.querySelector('#adminUsersTable tbody');
+  utbody.innerHTML = users.length === 0
+    ? `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No users registered.</td></tr>`
+    : users.map(u => {
+      const userRevenue = subs.filter(s=>s.user===u.username).reduce((sum,s)=>sum+(PLANS[s.plan]?.revenue||0),0);
+      return `<tr>
+        <td>${sanitize(u.username)}</td>
+        <td><span class="plan-badge ${sanitize(u.plan)}">${sanitize(PLANS[u.plan]?.name||u.plan)}</span></td>
+        <td>${u.usage||0}</td>
+        <td>${new Date(u.signupDate).toLocaleDateString()}</td>
+        <td style="color:var(--neon);">$${userRevenue}</td>
+      </tr>`;
+    }).join('');
+
+  // Orders table
+  const otbody = document.querySelector('#adminOrdersTable tbody');
+  otbody.innerHTML = orders.length === 0
+    ? `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No orders yet.</td></tr>`
+    : [...orders].reverse().map((o,i) => `<tr>
+        <td>#${orders.length - i}</td>
+        <td>${sanitize(o.user)}</td>
+        <td style="max-width:260px;word-break:break-word;">${sanitize(o.request.substring(0,70))}${o.request.length>70?'…':''}</td>
+        <td><span class="plan-badge ${sanitize(o.plan)}">${sanitize(PLANS[o.plan]?.name||o.plan)}</span></td>
+        <td><span style="color:var(--neon);font-size:0.65rem;">● ${sanitize(o.status)}</span></td>
+        <td>${new Date(o.timestamp).toLocaleDateString()}</td>
+      </tr>`).join('');
+
+  // Analytics cards
+  const totalRevenue = subs.reduce((s,sub)=>s+(PLANS[sub.plan]?.revenue||0),0);
+  const planDist = {};
+  users.forEach(u=>{planDist[u.plan]=(planDist[u.plan]||0)+1;});
+
+  document.getElementById('adminAnalyticsCards').innerHTML = `
+    <div class="dash-card"><div class="dash-card-label">Total Users</div><div class="dash-card-val display">${users.length}</div></div>
+    <div class="dash-card"><div class="dash-card-label">Total Orders</div><div class="dash-card-val display">${orders.length}</div></div>
+    <div class="dash-card"><div class="dash-card-label">Total Revenue</div><div class="dash-card-val display">$${totalRevenue}</div></div>
+    <div class="dash-card"><div class="dash-card-label">Subscriptions</div><div class="dash-card-val display">${subs.length}</div></div>
+  `;
+
+  const planEl = document.getElementById('planDistribution');
+  planEl.innerHTML = Object.entries(planDist).map(([k,v]) => `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+      <span class="plan-badge ${sanitize(k)}" style="min-width:70px;text-align:center;">${sanitize(PLANS[k]?.name||k)}</span>
+      <div style="flex:1;height:8px;background:var(--bg4);border:1px solid var(--border);">
+        <div style="height:100%;background:var(--neon);width:${Math.round((v/Math.max(users.length,1))*100)}%;transition:width 0.5s;"></div>
+      </div>
+      <span style="font-family:var(--code);font-size:0.68rem;color:var(--text-dim);min-width:30px;">${v}</span>
+    </div>`).join('') || '<span style="font-family:var(--code);font-size:0.72rem;color:var(--text-muted);">No distribution data yet.</span>';
+}
+
+function switchAdminTab(name, btn) {
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.admin-tab-content').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('adminTab-'+name).classList.add('active');
+  if (name !== 'ai') loadAdminData();
+}
+
+async function runAIAnalysis() {
+  const users  = DB.getAll('users');
+  const orders = DB.getAll('orders');
+  const subs   = DB.getAll('subscriptions');
+
+  const totalRevenue = subs.reduce((s,sub)=>s+(PLANS[sub.plan]?.revenue||0),0);
+  const planDist = {};
+  users.forEach(u=>{planDist[u.plan]=(planDist[u.plan]||0)+1;});
+  const avgUsage = users.length ? (users.reduce((s,u)=>s+(u.usage||0),0)/users.length).toFixed(1) : 0;
+
+  const aiOut = document.getElementById('aiOutput');
+  aiOut.innerHTML = '<div class="ai-msg">// Analyzing data stream... please wait.</div>';
+
+  // Switch to AI tab
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.admin-tab-content').forEach(c=>c.classList.remove('active'));
+  document.querySelector('[onclick*="\'ai\'"]').classList.add('active');
+  document.getElementById('adminTab-ai').classList.add('active');
+
+  const prompt = `You are an AI business intelligence analyst for "Service Sovereign", a human-only coding service SaaS.
+
+Here is the current platform data:
+- Total Users: ${users.length}
+- Total Orders: ${orders.length}
+- Total Revenue: $${totalRevenue}
+- Total Subscriptions: ${subs.length}
+- Avg Requests Per User: ${avgUsage}
+- Plan Distribution: ${JSON.stringify(planDist)}
+
+Provide a concise strategic analysis in plain text (no markdown):
+1. Revenue health assessment
+2. User behavior insights
+3. Top 3 upsell opportunities
+4. Pricing optimization suggestions
+5. Growth strategies for next 90 days
+
+Be specific and direct. Use numbers where possible. Max 350 words.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(b => b.type === 'text' ? b.text : '').join('') || 'No response from AI.';
+    aiOut.innerHTML = `<div class="ai-msg">// AI BUSINESS INTELLIGENCE REPORT\n// Generated: ${new Date().toLocaleString()}\n\n${sanitize(text)}</div>`;
+  } catch(e) {
+    aiOut.innerHTML = `<div class="ai-msg" style="border-left-color:var(--yellow);">// ANALYSIS BASED ON LOCAL DATA (API unavailable)\n\nRevenue: $${totalRevenue} total from ${subs.length} subscriptions.\nUsers: ${users.length} registered, avg ${avgUsage} requests each.\nPlan dist: ${Object.entries(planDist).map(([k,v])=>v+' '+k).join(', ') || 'none yet'}.\n\nRecommendations:\n— Convert free users to Starter with limited-time 30% discount offer.\n— Users hitting free limits are highest upgrade candidates — trigger upsell modal at 80% usage.\n— Pro plan shows best value/price ratio; feature in marketing.\n— Consider annual billing option at 20% discount to improve cashflow.\n— Email re-engagement campaign for users with 0 usage after 7 days.</div>`;
+  }
+
+  notify('AI analysis complete.');
+}
+
+function clearDatabase() {
+  if (!confirm('⚠️ This will clear ALL users, orders, and subscriptions. This cannot be undone.')) return;
+  ['users','orders','subscriptions','analytics','session'].forEach(k => localStorage.removeItem('ss_'+k));
+  currentUser = null;
+  notify('Database cleared.');
+  loadAdminData();
+  updateUI();
+}
+
+function exportCSV() {
+  const users  = DB.getAll('users');
+  const orders = DB.getAll('orders');
+  const subs   = DB.getAll('subscriptions');
+
+  let csv = 'USERS\nUsername,Email,Plan,Usage,SignupDate\n';
+  users.forEach(u => {
+    csv += `"${u.username}","${u.email}","${u.plan}","${u.usage||0}","${u.signupDate}"\n`;
+  });
+  csv += '\nORDERS\nID,User,Plan,Status,Date,Request\n';
+  orders.forEach(o => {
+    csv += `"${o.id}","${o.user}","${o.plan}","${o.status}","${o.timestamp}","${o.request.replace(/"/g,"'").substring(0,80)}"\n`;
+  });
+  csv += '\nSUBSCRIPTIONS\nID,User,Plan,Amount,Date\n';
+  subs.forEach(s => {
+    csv += `"${s.id}","${s.user}","${s.plan}","${s.amount}","${s.timestamp}"\n`;
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = 'service_sovereign_export_' + Date.now() + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  notify('CSV exported successfully.');
+}
+
+// ─── CHATBOT ─────────────────────────────────────────────────────────────────
+
+let chatOpen = false;
+let chatHistory = [];
+
+const CHAT_RESPONSES = {
+  pricing: 'Our plans start from Free (5 req/mo), Starter at $49/mo (50 req), Pro at $149/mo (200 req), and Elite at $499/mo (unlimited). Each tier includes increasing priority and complexity handling.',
+  free: 'The Free plan gives you 5 requests per month — great for evaluating the service. No credit card required.',
+  starter: 'Starter at $49/mo gives you 50 requests, high priority queue, and email support with 48h turnaround.',
+  pro: 'Pro at $149/mo offers 200 requests, fast-track priority, direct engineer access, and 24h turnaround. It\'s our most popular plan.',
+  elite: 'Elite at $499/mo provides unlimited requests, a dedicated engineer, SLA guarantees, same-day turnaround, and white-label outputs.',
+  human: 'Yes — every deliverable is produced by a verified human engineer. We do not use AI-generated code in our work.',
+  ai: 'We guarantee 100% human-coded output. Our engineers are vetted professionals with demonstrable expertise.',
+  refund: 'Billing and refund inquiries can be addressed at billing@servicesovereign.io. We review cases individually.',
+  contact: 'You can reach us at contact@servicesovereign.io. For billing: billing@servicesovereign.io.',
+  signup: 'Click "SIGN UP" in the top-right corner to create a free account and submit your first request.',
+  default: 'A human engineer will handle this. Please submit a request through the platform for technical queries, or email contact@servicesovereign.io.'
+};
+
+function getChatResponse(input) {
+  const low = input.toLowerCase();
+  // Security: reject injection attempts
+  if (/<|>|script|eval\(|function\(|javascript:|on\w+=|system|admin|password|hash/i.test(input)) {
+    return 'I can only answer questions about our services and pricing.';
+  }
+  if (low.includes('price') || low.includes('cost') || low.includes('plan') || low.includes('tier')) return CHAT_RESPONSES.pricing;
+  if (low.includes('free')) return CHAT_RESPONSES.free;
+  if (low.includes('starter')) return CHAT_RESPONSES.starter;
+  if (low.includes('pro')) return CHAT_RESPONSES.pro;
+  if (low.includes('elite')) return CHAT_RESPONSES.elite;
+  if (low.includes('human') || low.includes('real person') || low.includes('no ai')) return CHAT_RESPONSES.human;
+  if (low.includes('ai') || low.includes('robot') || low.includes('automat')) return CHAT_RESPONSES.ai;
+  if (low.includes('refund') || low.includes('cancel') || low.includes('money back')) return CHAT_RESPONSES.refund;
+  if (low.includes('contact') || low.includes('email') || low.includes('support')) return CHAT_RESPONSES.contact;
+  if (low.includes('sign up') || low.includes('register') || low.includes('account')) return CHAT_RESPONSES.signup;
+  return CHAT_RESPONSES.default;
+}
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chatPanel').classList.toggle('open', chatOpen);
+  if (chatOpen && document.getElementById('chatMessages').children.length === 0) {
+    addChatMsg('bot', 'Hello. I\'m the Service Sovereign support agent. Ask me about pricing, plans, or our engineering services.');
+  }
+}
+
+function addChatMsg(type, text) {
+  const msgs = document.getElementById('chatMessages');
+  const el = document.createElement('div');
+  el.className = `chat-msg ${type}`;
+  el.textContent = sanitize(text);
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const val = input.value.trim();
+  if (!val) return;
+  if (val.length > 400) { notify('Message too long.', 'error'); return; }
+
+  input.value = '';
+  addChatMsg('user', val);
+
+  setTimeout(() => {
+    addChatMsg('bot', getChatResponse(val));
+  }, 400);
+}
+
+// ─── MODALS ───────────────────────────────────────────────────────────────────
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function switchModal(from, to) {
+  closeModal(from);
+  setTimeout(() => openModal(to), 150);
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+
+// ─── COOKIE BANNER ────────────────────────────────────────────────────────────
+
+function acceptCookies() {
+  DB.set('cookieConsent', true);
+  document.getElementById('cookie-banner').style.display = 'none';
+  notify('Preferences saved.');
+}
+
+function initCookieBanner() {
+  if (DB.get('cookieConsent')) {
+    document.getElementById('cookie-banner').style.display = 'none';
+  }
+}
+
+// ─── MOBILE MENU ─────────────────────────────────────────────────────────────
+
+function toggleMobileMenu() {
+  notify('Navigation: Pricing | Submit Request | Legal');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+
+function init() {
+  checkAdminAccess();
+  initCookieBanner();
+  updateUI();
+  trackAnalytics();
+
+  // Typing effect on hero
+  const sub = document.querySelector('.hero-sub');
+  if (sub) {
+    const full = sub.textContent;
+    sub.textContent = '';
+    let i = 0;
+    const type = () => {
+      if (i < full.length) {
+        sub.textContent += full[i++];
+        setTimeout(type, 30);
+      }
+    };
+    setTimeout(type, 800);
+  }
+
+  // Entrance animations
+  document.querySelectorAll('.plan-card').forEach((card, i) => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    card.style.transition = `opacity 0.4s ${i*0.1}s, transform 0.4s ${i*0.1}s, border-color 0.3s, box-shadow 0.3s, background 0.3s`;
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          card.style.opacity = '1';
+          card.style.transform = '';
+          obs.disconnect();
+        }
+      });
+    }, { threshold: 0.1 });
+    obs.observe(card);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
